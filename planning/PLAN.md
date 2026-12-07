@@ -454,3 +454,52 @@ The container is designed to deploy to AWS App Runner, Render, or any container 
 - Portfolio visualization: heatmap renders with correct colors, P&L chart has data points
 - AI chat (mocked): send a message, receive a response, trade execution appears inline
 - SSE resilience: disconnect and verify reconnection
+
+---
+
+## 13. Review Notes: Questions, Clarifications & Simplifications
+
+*Review date: 2026-12-07. Each item has a suggested answer so agents can keep working. Change any suggestion the owner disagrees with.*
+
+### 13.1 Contradictions and gaps (resolve before building)
+
+1. **The SSE payload doesn't match the spec.** §6 says "each SSE event contains ticker, price, previous price, timestamp, and change direction." The built `stream.py` instead sends one `data:` frame holding a snapshot map of every ticker: `{"AAPL": {ticker, price, previous_price, timestamp, change, change_percent, direction}, ...}`. It sends a frame only when `PriceCache.version` changes. *Suggestion:* update §6 to describe the snapshot-map format as the contract. Every frame contains all tickers, including unchanged ones. The frontend must compare each ticker's `timestamp` to decide whether to flash or add a sparkline point. Otherwise, with Massive, every ticker would "flash" on every poll.
+2. **"Daily change %" has no data source.** `PriceUpdate.change_percent` is the change since the *previous tick*, not since the day's open or the previous close. *Question:* what is the reference price? *Suggestion:* use the session-start price (the seed price for the simulator, the first price seen after startup for Massive). Keep it in the cache as `open_price` and label the column "Chg % (session)". Real previous-close data would need Massive-specific fields that the simulator can't provide.
+3. **Held tickers can lose their price.** Prices stream only for watchlist tickers, and `remove_ticker()` deletes the ticker from the cache. If the user buys NVDA and then removes it from the watchlist, the position has no price, so valuation, heatmap and P&L break. *Suggestion:* the market data source tracks **watchlist ∪ open positions**. Removing a held ticker from the watchlist only hides it from the watchlist UI.
+4. **Trading a ticker that has no cached price.** *Question:* can the user trade a symbol that isn't on the watchlist? *Suggestion:* reject the trade with 400 "no price available for X" when the cache has no price. Don't auto-add the ticker inside the trade call. With Massive, a newly added ticker gets no price until the next poll, up to 15s later.
+5. **Ticker validation.** The simulator will produce a price for any string, and Massive silently returns nothing for invalid symbols. *Suggestion:* normalise tickers to upper case and require `^[A-Z.]{1,10}$`. The simulator gives unknown tickers a default seed price, for example a random value between $50 and $300. Under Massive, a ticker that is still missing after one poll shows "—" and can't be traded.
+6. **The LLM can't report trade failures in a single call.** §9 says a failed trade's error "is included in the chat response so the LLM can inform the user." The LLM writes `message` *before* the backend runs the trades, so it can't know a trade failed unless we make a second LLM call. *Suggestion (simpler):* no second call. The `/api/chat` response returns `{message, actions: [{type, ticker, ..., status: "ok"|"error", error?}]}`, and the frontend renders failed actions inline in red. Failed actions are stored in `chat_messages.actions` so the next turn's history includes them.
+7. **`users_profile` has no `user_id`.** §7 says "All tables include a `user_id` column," but `users_profile` uses `id` as the user key. *Suggestion:* reword it as "all tables except `users_profile` (whose `id` *is* the user id)."
+8. **Node 20 is end-of-life** (EOL April 2026). §11 Stage 1 should use **Node 24** (current LTS).
+9. **A single uvicorn worker is required.** `PriceCache` and the background tasks live in process memory, so running several workers would duplicate the simulators and split state. *Suggestion:* state `--workers 1` explicitly in §11.
+
+### 13.2 Clarifications needed
+
+10. **Startup sequence.** §7 says "on startup (or first request)." *Suggestion:* use startup only, in the FastAPI lifespan: init/seed the DB, load watchlist ∪ positions, `source.start(tickers)`, start the snapshot task, then serve. Lazy-on-first-request adds a race for no benefit.
+11. **DB path outside Docker.** In local dev (`uv run uvicorn ...` from `backend/`), where does `finally.db` go? *Suggestion:* add an env var `DB_PATH` with default `../db/finally.db` relative to `backend/`, and set it to `/app/db/finally.db` in the image.
+12. **Location of `backend/db/`.** Built code lives under `backend/app/`. *Suggestion:* put the schema and seed under `backend/app/db/` and update §4.
+13. **Position math.** Spell out the following. On a buy, `avg_cost` becomes the quantity-weighted average. On a sell, `avg_cost` stays the same. A sell that brings quantity to 0 **deletes** the position row. `quantity > 0` is required. Is there a minimum fractional quantity or a rounding rule? *Suggestion:* allow up to 4 decimal places, and use an epsilon of 1e-9 when comparing to zero.
+14. **Trade request validation and response.** *Suggestion:* the request body is `side ∈ {buy, sell}` and `quantity > 0`. Errors return 400 `{error}`. Success returns `{trade, cash_balance, position}` so the UI can update without a second fetch.
+15. **Who computes the live header total?** *Suggestion:* the frontend computes `cash + Σ qty × live price` from `/api/portfolio` plus the SSE stream. It refetches `/api/portfolio` after each trade or chat action.
+16. **The main chart has no history source.** §10 says "price over time" but there is no history endpoint. *Suggestion:* confirm that the main chart, like the sparklines, uses only the in-memory SSE buffer since page load. Cap the buffer per ticker, for example at 1,000 points.
+17. **Chat and trade history after reload.** There is no `GET` for chat history or trades, so the chat panel is empty after a reload. *Question:* is that intended? *Suggestion:* add `GET /api/chat/history` (last 50 messages). Either drop the trades-history UI or add `GET /api/portfolio/trades`.
+18. **How much history goes to the LLM.** "Recent conversation history" should be a fixed number. *Suggestion:* the last 20 messages.
+19. **LLM failure behaviour.** What does `/api/chat` return on a timeout, invalid JSON or schema mismatch? *Suggestion:* return HTTP 200 with a fallback `message` ("Sorry, I couldn't process that") and `actions: []`. Store the user message. Never execute partial actions from a malformed response.
+20. **Mock LLM contract.** E2E tests depend on fixed mock behaviour, so define it here. *Suggestion:* if the message contains "buy", the mock buys 1 AAPL. If it contains "sell", it sells 1 AAPL. If it contains "add X", it adds X to the watchlist. Anything else returns a fixed text reply.
+21. **Meaning of the red connection dot.** `EventSource` usually retries forever, so it stays in `CONNECTING` (yellow) and rarely reaches `CLOSED` (red). *Suggestion:* show red when the connection has been in `CONNECTING` for more than 10s, or when no frame has arrived for more than 10s (the simulator ticks every 500ms). Under Massive, frames arrive only every 15s, so the stream needs a heartbeat comment, for example `: ping` every 5s, to tell idle apart from dead. A heartbeat also stops proxies from closing an idle stream.
+22. **The first P&L chart is empty.** *Suggestion:* record one snapshot at startup so the chart has a point immediately. Return at most the last N points or 24h from `/api/portfolio/history`, because 30s snapshots add 2,880 rows a day.
+23. **Empty states.** Define the heatmap, positions table and P&L chart for a user with no positions. *Suggestion:* show a muted "No positions yet" placeholder.
+24. **Static export routing.** Mount `StaticFiles(html=True)` at `/` **after** all `/api` routers so it doesn't shadow them. Unknown non-API paths serve `index.html`.
+
+### 13.3 Simplification opportunities
+
+25. **Use one chart library: Lightweight Charts.** §10 lists "Lightweight Charts or Recharts" as canvas options, but Recharts renders SVG. Use Lightweight Charts for the main chart, sparklines and P&L line. Build the treemap as a small hand-rolled squarified layout with absolutely positioned divs, or use the Recharts `Treemap` only for that view. Don't mix libraries otherwise.
+26. **Drop `docker-compose.yml` at the root.** The start/stop scripts and `test/docker-compose.test.yml` already cover running and testing. A third way to run the app adds maintenance cost without adding value.
+27. **Rename the scripts to `start.sh` / `stop.sh`.** They already cover Linux as well as macOS. Keep the `.ps1` pair for Windows.
+28. **Return tickers only from `GET /api/watchlist`.** Live prices already arrive over SSE within 500ms, so the endpoint doesn't need to duplicate them. That removes one join between the DB and the cache.
+29. **Keep `user_id` but don't build on it.** It costs little in the schema, but nothing should accept a user id from the request. Hard-code `"default"` in a single constant.
+30. **Use the snapshot loop as the only background task beyond market data.** Record a snapshot after a trade by calling the same function inline, not as a separate mechanism.
+
+### 13.4 Stack note (organization standards)
+
+31. **The organization's engineering standards don't support new Python code.** They specify TypeScript for APIs and Node 24, Next.js 16, React 19, Tailwind 4, Biome and vitest for frontends. This plan specifies a FastAPI/Python backend, and the market data layer is already built in Python. *TypeScript path, if the owner wants to align:* a Hono or Express server on Node 24 serving the same `/api/*` routes and the static export, `better-sqlite3` for the DB, a TS port of `app/market/` (about 500 lines: GBM simulator, cache, SSE), and the OpenAI-compatible OpenRouter client in place of LiteLLM. *Question for the owner:* keep Python as the course specifies, or port? Separately from that choice, the frontend should pin **Next.js 16 / React 19 / Tailwind 4**, with **Biome** and **vitest** for lint and tests.
