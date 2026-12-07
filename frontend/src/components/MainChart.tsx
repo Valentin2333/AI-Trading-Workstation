@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { companyName } from "@/lib/companies";
 import { fmtUsd } from "@/lib/format";
 import { sessionChangePct } from "@/lib/portfolio";
 import type { History } from "@/lib/prices";
@@ -32,6 +33,7 @@ export function MainChart({
   const all = ticker ? (history[ticker] ?? []) : [];
   const u = ticker ? prices[ticker] : undefined;
   const pct = sessionChangePct(u);
+  const name = ticker ? companyName(ticker) : null;
 
   const data = useMemo(() => {
     const secs = RANGES.find((r) => r.id === range)?.secs ?? Number.POSITIVE_INFINITY;
@@ -79,10 +81,17 @@ export function MainChart({
           <p className="text-center text-xs text-muted">Collecting price data…</p>
         </div>
       ) : (
-        <>
-          <LineChart data={data} baseline={base} onHover={setHover} className="absolute inset-0" />
-          <div className="pointer-events-none absolute left-3 top-2 z-10 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <div className="flex h-full flex-col">
+          <div
+            data-testid="chart-legend"
+            className="flex shrink-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-line/50 px-3 py-1.5"
+          >
             <span className="text-sm font-bold tracking-wide text-white">{ticker}</span>
+            {name && (
+              <span title={name} className="max-w-44 truncate text-[11px] text-muted">
+                {name}
+              </span>
+            )}
             <span className="num text-base font-semibold text-white">{fmtUsd(shownPrice)}</span>
             <Delta value={shownPct} />
             <span className="num text-[10px] text-muted">
@@ -91,7 +100,15 @@ export function MainChart({
                 : "since page load · vs session open"}
             </span>
           </div>
-        </>
+          <div data-testid="chart-canvas" className="relative min-h-0 flex-1">
+            <LineChart
+              data={data}
+              baseline={base}
+              onHover={setHover}
+              className="absolute inset-0"
+            />
+          </div>
+        </div>
       )}
     </Panel>
   );

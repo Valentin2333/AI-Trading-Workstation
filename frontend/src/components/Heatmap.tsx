@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { companyName } from "@/lib/companies";
 import { fmtPct, fmtQty, fmtSignedUsd, fmtUsd, pnlClass } from "@/lib/format";
 import { layoutTiles, MORE_KEY } from "@/lib/treemap";
 import type { Position } from "@/lib/types";
@@ -157,6 +158,14 @@ export function Heatmap({
             ) : focus ? (
               <div className="num flex flex-wrap items-center gap-x-3 gap-y-0.5">
                 <span className="text-xs font-bold text-white">{focus.ticker}</span>
+                {companyName(focus.ticker) && (
+                  <span
+                    title={companyName(focus.ticker) ?? undefined}
+                    className="max-w-32 truncate font-sans text-muted"
+                  >
+                    {companyName(focus.ticker)}
+                  </span>
+                )}
                 <span className="text-muted">
                   Qty <span className="text-white">{fmtQty(focus.quantity)}</span>
                 </span>

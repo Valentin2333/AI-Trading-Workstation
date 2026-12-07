@@ -69,6 +69,7 @@ describe("Watchlist CRUD", () => {
       />,
     );
     expect(screen.getByTestId("watchlist-row-AAPL")).toBeInTheDocument();
+    expect(screen.getByTestId("company-AAPL")).toHaveTextContent("Apple Inc.");
     expect(screen.getByTestId("price-AAPL")).toHaveTextContent("$190.00");
     expect(screen.getByTestId("change-AAPL")).toHaveTextContent("+5.56%");
     await userEvent.type(screen.getByTestId("watchlist-add-input"), "pypl");

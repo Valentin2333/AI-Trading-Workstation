@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { api } from "@/lib/api";
+import { companyName } from "@/lib/companies";
 import { sessionChangePct } from "@/lib/portfolio";
 import type { History } from "@/lib/prices";
 import type { PriceFrame } from "@/lib/types";
@@ -51,11 +52,10 @@ export function Watchlist({
   }
 
   const cols =
-    "grid grid-cols-[3.25rem_minmax(0,1fr)_4.5rem_3.5rem_2.25rem] xs:grid-cols-[3.5rem_minmax(0,1fr)_5rem_4.5rem_2.25rem] items-center gap-2";
-
+    "grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_2.25rem] @[26rem]:grid-cols-[minmax(0,1fr)_5.5rem_5rem_4rem_2.25rem] items-center gap-2";
   return (
     <Panel title="Watchlist" className="h-full" testId="watchlist">
-      <div className="flex h-full flex-col">
+      <div className="@container flex h-full flex-col">
         <form onSubmit={add} className="flex shrink-0 gap-2 border-b border-line p-2">
           <input
             data-testid="watchlist-add-input"
@@ -89,7 +89,7 @@ export function Watchlist({
           <span>Symbol</span>
           <span className="text-right">Last</span>
           <span className="text-right">Chg %</span>
-          <span className="text-center">Trend</span>
+          <span className="hidden text-center @[26rem]:block">Trend</span>
           <span />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
@@ -101,6 +101,7 @@ export function Watchlist({
                 const u = prices[t];
                 const pct = sessionChangePct(u);
                 const active = selected === t;
+                const name = companyName(t);
                 return (
                   <li
                     key={t}
@@ -114,13 +115,26 @@ export function Watchlist({
                       active ? "border-l-brand bg-brand/10" : "border-l-transparent"
                     }`}
                   >
-                    <span className="text-[13px] font-semibold tracking-wide text-white">{t}</span>
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="text-[13px] font-semibold tracking-wide text-white">
+                        {t}
+                      </span>
+                      {name && (
+                        <span
+                          data-testid={`company-${t}`}
+                          title={name}
+                          className="truncate text-[10px] font-normal text-muted"
+                        >
+                          {name}
+                        </span>
+                      )}
+                    </span>
                     <span className="text-right text-[13px]">
                       <PriceCell ticker={t} price={u?.price} timestamp={u?.timestamp} />
                     </span>
                     <Delta value={pct} testId={`change-${t}`} title="Change vs session start" />
                     <Sparkline
-                      className="h-6 w-full"
+                      className="hidden h-6 w-full @[26rem]:block"
                       data={history[t] ?? []}
                       color={pct != null && pct < 0 ? "#f85149" : "#3fb950"}
                     />

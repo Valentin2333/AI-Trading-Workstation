@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { companyName } from "@/lib/companies";
 import { fmtPct, fmtQty, fmtUsd, pnlClass } from "@/lib/format";
 import type { Position } from "@/lib/types";
 import { Delta } from "./Delta";
@@ -100,6 +101,7 @@ export function PositionsTable({
             </thead>
             <tbody className="num max-md:block max-md:space-y-1.5 max-md:p-2">
               {rows.map((p) => {
+                const name = companyName(p.ticker);
                 const weight = total > 0 ? (p.market_value / total) * 100 : 0;
                 return (
                   <tr
@@ -112,6 +114,14 @@ export function PositionsTable({
                   >
                     <td className="px-3 py-1.5 font-sans text-[13px] font-semibold text-white max-md:col-start-1 max-md:row-start-1 max-md:p-0">
                       {p.ticker}
+                      {name && (
+                        <span
+                          title={name}
+                          className="block max-w-40 truncate text-[10px] font-normal text-muted max-md:max-w-full"
+                        >
+                          {name}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-1.5 text-right max-md:col-start-1 max-md:row-start-2 max-md:p-0 max-md:text-left max-md:text-muted">
                       {fmtQty(p.quantity)} <span className="md:hidden">@ {fmtUsd(p.avg_cost)}</span>

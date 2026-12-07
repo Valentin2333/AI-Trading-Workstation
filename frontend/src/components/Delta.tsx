@@ -23,7 +23,7 @@ export function Delta({
     <span
       data-testid={testId}
       title={title}
-      className={`num inline-flex min-w-18 items-center justify-center gap-1 rounded px-1.5 py-0.5 text-[11px] ${tone} ${className}`}
+      className={`num inline-flex min-w-18 items-center whitespace-nowrap justify-center gap-1 rounded px-1.5 py-0.5 text-[11px] ${tone} ${className}`}
     >
       <span aria-hidden className="text-[8px]">
         {glyph}

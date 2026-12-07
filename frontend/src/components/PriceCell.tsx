@@ -31,7 +31,7 @@ export function PriceCell({
     <span
       data-testid={`price-${ticker}`}
       data-flash={flash ?? ""}
-      className={`num inline-block rounded px-1.5 py-0.5 text-white transition-colors duration-500 ease-out ${
+      className={`num inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-white transition-colors duration-500 ease-out ${
         flash === "up" ? "flash-up" : flash === "down" ? "flash-down" : ""
       }`}
     >
