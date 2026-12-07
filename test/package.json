@@ -1,0 +1,20 @@
+{
+  "name": "finally-e2e",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "format": "biome format --write .",
+    "lint": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  }
+}

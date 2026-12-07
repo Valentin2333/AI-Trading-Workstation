@@ -23,18 +23,21 @@ Single Docker container serving everything on port 8000:
 - **AI**: LiteLLM → OpenRouter (Cerebras inference) with structured outputs
 - **Market data**: Built-in GBM simulator (default) or Massive API (optional)
 
-## Quick Start
+## Run it
 
 ```bash
-# Clone and configure
-cp .env.example .env
-# Add your OPENROUTER_API_KEY to .env
+cp .env.example .env        # then set OPENROUTER_API_KEY (or LLM_MOCK=true)
+scripts/start.sh            # macOS/Linux; add --build to rebuild, --open to launch the browser
+# Windows: .scriptsstart_windows.ps1 [-Build] [-Open]
+```
 
-# Run with Docker
+Then open http://localhost:8000. Stop with `scripts/stop.sh` (or `scriptsstop_windows.ps1`); data lives in the `finally-data` Docker volume and survives restarts. Scripts are idempotent.
+
+Manual equivalent:
+
+```bash
 docker build -t finally .
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
-
-# Open http://localhost:8000
+docker run -d --name finally -v finally-data:/app/db -p 8000:8000 --env-file .env finally
 ```
 
 ## Environment Variables
