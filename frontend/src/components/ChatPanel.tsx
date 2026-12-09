@@ -137,7 +137,7 @@ export function ChatPanel({
           }`}
         >
           <span aria-hidden className="h-3 w-0.5 rounded-full bg-accent" />
-          Nexora AI
+          Tickmora AI
           <span className="rounded-full bg-purple/30 px-1.5 py-px text-[9px] tracking-wider text-white">
             LIVE
           </span>
@@ -236,8 +236,8 @@ export function ChatPanel({
             data-testid="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Message Nexora…"
-            aria-label="Message Nexora"
+            placeholder="Message Tickmora…"
+            aria-label="Message Tickmora"
             className="h-11 min-w-0 flex-1 rounded-full border border-line bg-bg px-4 text-base text-white outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/30 md:h-9 md:text-xs"
           />
           <button

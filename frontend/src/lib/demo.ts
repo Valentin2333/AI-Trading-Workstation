@@ -7,7 +7,7 @@
 import { fmtPct, fmtQty, fmtUsd } from "./format";
 import type { ChatAction, ChatMessage, PriceFrame, PriceUpdate, Side, Snapshot } from "./types";
 
-const STORE_KEY = "nexora-demo-v1";
+const STORE_KEY = "tickmora-demo-v1";
 const TICK_MS = 500;
 const SNAPSHOT_MS = 30_000;
 const START_CASH = 10_000;
@@ -347,7 +347,7 @@ function analysis(e: Engine, text: string): string {
       /hello|hi\b|hey|help|what can/.test(lower) ||
       !/portfolio|risk|loser|winner|position/.test(lower)
     ) {
-      return `I'm Nexora, your AI trading assistant (demo mode). You have ${fmtUsd(p.cash_balance)} in cash and no positions yet. Try "Buy 5 NVDA", "Add PYPL to watchlist" or "Analyze my portfolio risk".`;
+      return `I'm Tickmora, your AI trading assistant (demo mode). You have ${fmtUsd(p.cash_balance)} in cash and no positions yet. Try "Buy 5 NVDA", "Add PYPL to watchlist" or "Analyze my portfolio risk".`;
     }
     return `You're 100% cash (${fmtUsd(p.cash_balance)}) — no market risk yet. A diversified start could be a few shares across tech (AAPL, MSFT) and financials (JPM, V). Say "Buy 3 AAPL" to begin.`;
   }

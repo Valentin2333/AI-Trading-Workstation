@@ -14,7 +14,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PYTHONUNBUFFERED=1 \
     PATH="/app/backend/.venv/bin:$PATH" \
-    DB_PATH=/app/db/nexora.db \
+    DB_PATH=/app/db/tickmora.db \
     STATIC_DIR=/app/static
 
 COPY backend/pyproject.toml backend/uv.lock backend/README.md ./

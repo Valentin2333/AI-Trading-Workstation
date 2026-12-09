@@ -2,9 +2,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-IMAGE=nexora
-NAME=nexora
-VOLUME=nexora-data
+IMAGE=tickmora
+NAME=tickmora
+VOLUME=tickmora-data
 PORT=8000
 URL="http://localhost:${PORT}"
 BUILD=0
@@ -34,7 +34,7 @@ fi
 
 if [ -n "$(docker ps -q -f "name=^${NAME}$")" ]; then
   if [ "$BUILD" = 0 ]; then
-    echo "Nexora is already running at $URL"
+    echo "Tickmora is already running at $URL"
     [ "$OPEN" = 1 ] && { open "$URL" 2>/dev/null || xdg-open "$URL" 2>/dev/null || true; }
     exit 0
   fi
@@ -47,7 +47,7 @@ docker run -d --name "$NAME" \
   --env-file .env \
   "$IMAGE" >/dev/null
 
-echo "Nexora is running at $URL"
+echo "Tickmora is running at $URL"
 if [ "$OPEN" = 1 ]; then
   open "$URL" 2>/dev/null || xdg-open "$URL" 2>/dev/null || true
 fi

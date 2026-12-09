@@ -63,7 +63,7 @@ class SPAStaticFiles(StaticFiles):
 
 
 def create_app(snapshot_interval: float = SNAPSHOT_INTERVAL_SECONDS) -> FastAPI:
-    app = FastAPI(title="Nexora", lifespan=lifespan)
+    app = FastAPI(title="Tickmora", lifespan=lifespan)
     app.state.snapshot_interval = snapshot_interval
 
     @app.exception_handler(TradeError)

@@ -1,3 +1,9 @@
+# Third-party notices
+
+Parts of this project (the original project plan, starter files and the market data backend) come from Ed Donner's course repository and are used under the MIT License below.
+
+---
+
 MIT License
 
 Copyright (c) 2026 Ed Donner

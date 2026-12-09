@@ -183,7 +183,7 @@ createServer(async (req, res) => {
         actions.push({ type: "watchlist", ticker: t, action: "add", status: "ok" });
       }
       const reply = {
-        message: actions.length ? "Done." : "I am the mock Nexora assistant.",
+        message: actions.length ? "Done." : "I am the mock Tickmora assistant.",
         actions,
       };
       chat.push({

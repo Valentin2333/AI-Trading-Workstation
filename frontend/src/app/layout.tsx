@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Nexora — AI Trading Workstation",
+  title: "Tickmora — AI Trading Workstation",
   description: "Live market data, simulated portfolio and an AI trading copilot.",
 };
 

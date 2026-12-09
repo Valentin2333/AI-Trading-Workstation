@@ -1,4 +1,4 @@
-# Nexora — Team Contract
+# Tickmora — Team Contract
 
 Shared contract for the agent team. PLAN.md is the spec; this file resolves its open points (§13 suggestions are ADOPTED) and fixes ownership and interfaces so engineers can work in parallel. If you need to change a contract, edit this file and say so in your final report.
 
@@ -18,7 +18,7 @@ Shared contract for the agent team. PLAN.md is the spec; this file resolves its 
 ## Backend module interfaces
 
 **DB** (`app.db`, stdlib `sqlite3`, raw SQL, no ORM; sync functions; `DEFAULT_USER = "default"` constant defined once in `app/db/__init__.py`; nothing accepts a user id from a request):
-- `init_db(path: str | None = None)` — creates schema + seeds (profile cash 10000.0, 10 default watchlist tickers) if missing; idempotent. Path from `DB_PATH` env, default `../db/nexora.db` relative to `backend/`; creates parent dir. Use WAL, `check_same_thread=False` or a connection-per-call with a lock.
+- `init_db(path: str | None = None)` — creates schema + seeds (profile cash 10000.0, 10 default watchlist tickers) if missing; idempotent. Path from `DB_PATH` env, default `../db/tickmora.db` relative to `backend/`; creates parent dir. Use WAL, `check_same_thread=False` or a connection-per-call with a lock.
 - `get_cash() -> float`, `set_cash(v)`
 - `list_watchlist() -> list[str]`, `add_watchlist(ticker) -> bool`, `remove_watchlist(ticker) -> bool`
 - `list_positions() -> list[Position]`, `get_position(ticker)`, `upsert_position(ticker, quantity, avg_cost)`, `delete_position(ticker)`

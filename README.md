@@ -1,6 +1,8 @@
-# Nexora - AI Trading Workstation
+# Tickmora - AI Trading Workstation
 
 A visually stunning AI-powered trading workstation that streams live market data, simulates portfolio trading, and integrates an LLM chat assistant that can analyze positions and execute trades via natural language.
+
+**Live demo:** https://ai-trading-workstation-axy4dafhv-valentin-1182.vercel.app/
 
 ## Features
 
@@ -40,13 +42,13 @@ scripts\start_windows.ps1 -Build -Open
 scripts\stop_windows.ps1
 ```
 
-`--build` / `-Build` rebuilds the image (needed after code changes) and `--open` / `-Open` launches the browser. Then open http://localhost:8000. Data lives in the `nexora-data` Docker volume and survives restarts and rebuilds. Scripts are idempotent.
+`--build` / `-Build` rebuilds the image (needed after code changes) and `--open` / `-Open` launches the browser. Then open http://localhost:8000. Data lives in the `tickmora-data` Docker volume and survives restarts and rebuilds. Scripts are idempotent.
 
 Manual equivalent:
 
 ```bash
-docker build -t nexora .
-docker run -d --name nexora -v nexora-data:/app/db -p 8000:8000 --env-file .env nexora
+docker build -t tickmora .
+docker run -d --name tickmora -v tickmora-data:/app/db -p 8000:8000 --env-file .env tickmora
 ```
 
 ## Local development
@@ -69,7 +71,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000; `next dev` proxies `/api/*` to the backend on port 8000. Set `API_PROXY_TARGET` to use a different backend URL. `npm run mock` starts a fake API on port 8000 for UI-only work. The local database is `db/nexora.db`, separate from the Docker volume.
+Open http://localhost:3000; `next dev` proxies `/api/*` to the backend on port 8000. Set `API_PROXY_TARGET` to use a different backend URL. `npm run mock` starts a fake API on port 8000 for UI-only work. The local database is `db/tickmora.db`, separate from the Docker volume.
 
 ## Tests
 
@@ -81,22 +83,22 @@ cd frontend && npm test && npm run lint && npm run typecheck
 End-to-end (Playwright, needs Docker). Use a fresh container for every full run, because the first spec expects a clean database:
 
 ```bash
-docker build -t nexora .
-docker run -d --name nexora-e2e -p 8000:8000 -e LLM_MOCK=true nexora
+docker build -t tickmora .
+docker run -d --name tickmora-e2e -p 8000:8000 -e LLM_MOCK=true tickmora
 cd test && npm install && npx playwright install chromium
-CONTAINER=nexora-e2e npx playwright test
-docker rm -f nexora-e2e
+CONTAINER=tickmora-e2e npx playwright test
+docker rm -f tickmora-e2e
 ```
 
 Or fully containerised: `docker compose -f test/docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from playwright`, then `docker compose -f test/docker-compose.test.yml down -v`.
 
 ## Troubleshooting
 
-- **Chat replies "Sorry, I couldn't process that":** the LLM call failed, usually a missing or invalid `OPENROUTER_API_KEY`. Check `docker logs nexora`. Set the key (or `LLM_MOCK=true`) in `.env` and restart with the stop and start scripts; Docker reads `.env` only when the container starts.
+- **Chat replies "Sorry, I couldn't process that":** the LLM call failed, usually a missing or invalid `OPENROUTER_API_KEY`. Check `docker logs tickmora`. Set the key (or `LLM_MOCK=true`) in `.env` and restart with the stop and start scripts; Docker reads `.env` only when the container starts.
 - **Mock chat mode:** with `LLM_MOCK=true`, a message containing "buy" buys 1 AAPL, "sell" sells 1 AAPL, "add XYZ" adds XYZ to the watchlist, and anything else gets a fixed reply.
 - **Port 8000 already in use:** stop the other container or dev server using it.
 - **UI looks old after a code change:** rebuild with `-Build` / `--build`.
-- **Reset all data:** `docker rm -f nexora && docker volume rm nexora-data`.
+- **Reset all data:** `docker rm -f tickmora && docker volume rm tickmora-data`.
 
 ## Environment Variables
 
@@ -109,7 +111,7 @@ Or fully containerised: `docker compose -f test/docker-compose.test.yml up --bui
 ## Project Structure
 
 ```
-nexora/
+tickmora/
 ├── frontend/    # Next.js static export
 ├── backend/     # FastAPI uv project
 ├── planning/    # Project documentation and design notes

@@ -2,7 +2,7 @@ param([switch]$Build, [switch]$Open)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-$Image = 'nexora'; $Name = 'nexora'; $Volume = 'nexora-data'; $Port = 8000
+$Image = 'tickmora'; $Name = 'tickmora'; $Volume = 'tickmora-data'; $Port = 8000
 $Url = "http://localhost:$Port"
 
 if (-not (Test-Path .env)) {
@@ -24,7 +24,7 @@ if ($Build -or -not $hasImage) {
 
 $running = docker ps -q -f "name=^$Name$"
 if ($running -and -not $Build) {
-    Write-Host "Nexora is already running at $Url"
+    Write-Host "Tickmora is already running at $Url"
     if ($Open) { Start-Process $Url }
     exit 0
 }
@@ -35,5 +35,5 @@ $ErrorActionPreference = 'Stop'
 docker run -d --name $Name -v "${Volume}:/app/db" -p "${Port}:8000" --env-file .env $Image | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'docker run failed' }
 
-Write-Host "Nexora is running at $Url"
+Write-Host "Tickmora is running at $Url"
 if ($Open) { Start-Process $Url }

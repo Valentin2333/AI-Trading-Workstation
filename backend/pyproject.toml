@@ -1,7 +1,7 @@
 [project]
-name = "nexora-backend"
+name = "tickmora-backend"
 version = "0.1.0"
-description = "Nexora backend - AI Trading Workstation"
+description = "Tickmora backend - AI Trading Workstation"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

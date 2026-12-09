@@ -1,6 +1,6 @@
-# Nexora Backend
+# Tickmora Backend
 
-FastAPI backend for the Nexora AI Trading Workstation.
+FastAPI backend for the Tickmora AI Trading Workstation.
 
 ## Structure
 

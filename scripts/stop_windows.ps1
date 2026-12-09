@@ -1,4 +1,4 @@
 $ErrorActionPreference = 'Continue'
-docker rm -f nexora *> $null
-if ($LASTEXITCODE -eq 0) { Write-Host 'Nexora stopped (volume nexora-data preserved).' }
-else { Write-Host 'Nexora is not running.' }
+docker rm -f tickmora *> $null
+if ($LASTEXITCODE -eq 0) { Write-Host 'Tickmora stopped (volume tickmora-data preserved).' }
+else { Write-Host 'Tickmora is not running.' }

@@ -1,4 +1,4 @@
-# Nexora Project - Next-generation trading
+# Tickmora Project - Next-generation trading
 
 All project documentation is in the `planning` directory.
 

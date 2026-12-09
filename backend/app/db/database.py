@@ -13,7 +13,7 @@ from . import DEFAULT_CASH, DEFAULT_USER, DEFAULT_WATCHLIST, EPSILON
 
 _SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
-_DEFAULT_DB_PATH = _BACKEND_DIR.parent / "db" / "nexora.db"
+_DEFAULT_DB_PATH = _BACKEND_DIR.parent / "db" / "tickmora.db"
 
 _lock = threading.RLock()
 _conn: sqlite3.Connection | None = None
@@ -102,7 +102,7 @@ def _resolve_path(path: str | None) -> str:
         return path or os.environ["DB_PATH"]
     # Vercel Functions only allow writes under /tmp (ephemeral, per instance).
     if os.environ.get("VERCEL"):
-        return "/tmp/nexora.db"
+        return "/tmp/tickmora.db"
     return str(_DEFAULT_DB_PATH)
 
 
