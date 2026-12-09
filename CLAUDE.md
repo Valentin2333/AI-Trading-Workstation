@@ -1,4 +1,4 @@
-# FinAlly Project - the Finance Ally
+# Nexora Project - Next-generation trading
 
 All project documentation is in the `planning` directory.
 

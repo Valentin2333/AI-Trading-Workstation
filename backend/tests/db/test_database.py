@@ -9,7 +9,7 @@ from app.db import TradeError
 
 @pytest.fixture
 def path(tmp_path):
-    p = str(tmp_path / "sub" / "finally.db")
+    p = str(tmp_path / "sub" / "nexora.db")
     db.init_db(p)
     yield p
     db.close_db()

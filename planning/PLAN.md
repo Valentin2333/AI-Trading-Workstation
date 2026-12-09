@@ -1,12 +1,10 @@
-# FinAlly — AI Trading Workstation
+# Nexora — AI Trading Workstation
 
 ## Project Specification
 
 ## 1. Vision
 
-FinAlly (Finance Ally) is a visually stunning AI-powered trading workstation that streams live market data, lets users trade a simulated portfolio, and integrates an LLM chat assistant that can analyze positions and execute trades on the user's behalf. It looks and feels like a modern Bloomberg terminal with an AI copilot.
-
-This is the capstone project for an agentic AI coding course. It is built entirely by Coding Agents demonstrating how orchestrated AI agents can produce a production-quality full-stack application. Agents interact through files in `planning/`.
+Nexora (Next-generation trading) is a visually stunning AI-powered trading workstation that streams live market data, lets users trade a simulated portfolio, and integrates an LLM chat assistant that can analyze positions and execute trades on the user's behalf. It looks and feels like a modern Bloomberg terminal with an AI copilot.
 
 ## 2. User Experience
 
@@ -64,7 +62,7 @@ The user runs a single Docker command (or a provided start script). A browser op
 
 - **Frontend**: Next.js with TypeScript, built as a static export (`output: 'export'`), served by FastAPI as static files
 - **Backend**: FastAPI (Python), managed as a `uv` project
-- **Database**: SQLite, single file at `db/finally.db`, volume-mounted for persistence
+- **Database**: SQLite, single file at `db/nexora.db`, volume-mounted for persistence
 - **Real-time data**: Server-Sent Events (SSE) — simpler than WebSockets, one-way server→client push, works everywhere
 - **AI integration**: LiteLLM → OpenRouter (Cerebras for fast inference), with structured outputs for trade execution
 - **Market data**: Environment-variable driven — simulator by default, real data via Massive API if key provided
@@ -76,8 +74,8 @@ The user runs a single Docker command (or a provided start script). A browser op
 | SSE over WebSockets | One-way push is all we need; simpler, no bidirectional complexity, universal browser support |
 | Static Next.js export | Single origin, no CORS issues, one port, one container, simple deployment |
 | SQLite over Postgres | No auth = no multi-user = no need for a database server; self-contained, zero config |
-| Single Docker container | Students run one command; no docker-compose for production, no service orchestration |
-| uv for Python | Fast, modern Python project management; reproducible lockfile; what students should learn |
+| Single Docker container | Users run one command; no docker-compose for production, no service orchestration |
+| uv for Python | Fast, modern Python project management; reproducible lockfile |
 | Market orders only | Eliminates order book, limit order logic, partial fills — dramatically simpler portfolio math |
 
 ---
@@ -85,13 +83,13 @@ The user runs a single Docker command (or a provided start script). A browser op
 ## 4. Directory Structure
 
 ```
-finally/
+nexora/
 ├── frontend/                 # Next.js TypeScript project (static export)
 ├── backend/                  # FastAPI uv project (Python)
 │   └── db/                   # Schema definitions, seed data, migration logic
-├── planning/                 # Project-wide documentation for agents
+├── planning/                 # Project-wide documentation
 │   ├── PLAN.md               # This document
-│   └── ...                   # Additional agent reference docs
+│   └── ...                   # Additional reference docs
 ├── scripts/
 │   ├── start_mac.sh          # Launch Docker container (macOS/Linux)
 │   ├── stop_mac.sh           # Stop Docker container (macOS/Linux)
@@ -99,7 +97,7 @@ finally/
 │   └── stop_windows.ps1      # Stop Docker container (Windows PowerShell)
 ├── test/                     # Playwright E2E tests + docker-compose.test.yml
 ├── db/                       # Volume mount target (SQLite file lives here at runtime)
-│   └── .gitkeep              # Directory exists in repo; finally.db is gitignored
+│   └── .gitkeep              # Directory exists in repo; nexora.db is gitignored
 ├── Dockerfile                # Multi-stage build (Node → Python)
 ├── docker-compose.yml        # Optional convenience wrapper
 ├── .env                      # Environment variables (gitignored, .env.example committed)
@@ -111,8 +109,8 @@ finally/
 - **`frontend/`** is a self-contained Next.js project. It knows nothing about Python. It talks to the backend via `/api/*` endpoints and `/api/stream/*` SSE endpoints. Internal structure is up to the Frontend Engineer agent.
 - **`backend/`** is a self-contained uv project with its own `pyproject.toml`. It owns all server logic including database initialization, schema, seed data, API routes, SSE streaming, market data, and LLM integration. Internal structure is up to the Backend/Market Data agents.
 - **`backend/db/`** contains schema SQL definitions and seed logic. The backend lazily initializes the database on first request — creating tables and seeding default data if the SQLite file doesn't exist or is empty.
-- **`db/`** at the top level is the runtime volume mount point. The SQLite file (`db/finally.db`) is created here by the backend and persists across container restarts via Docker volume.
-- **`planning/`** contains project-wide documentation, including this plan. All agents reference files here as the shared contract.
+- **`db/`** at the top level is the runtime volume mount point. The SQLite file (`db/nexora.db`) is created here by the backend and persists across container restarts via Docker volume.
+- **`planning/`** contains project-wide documentation, including this plan. These files are the shared design contract.
 - **`test/`** contains Playwright E2E tests and supporting infrastructure (e.g., `docker-compose.test.yml`). Unit tests live within `frontend/` and `backend/` respectively, following each framework's conventions.
 - **`scripts/`** contains start/stop scripts that wrap Docker commands.
 
@@ -323,13 +321,13 @@ The LLM is instructed to respond with JSON matching this schema:
 Trades specified by the LLM execute automatically — no confirmation dialog. This is a deliberate design choice:
 - It's a simulated environment with fake money, so the stakes are zero
 - It creates an impressive, fluid demo experience
-- It demonstrates agentic AI capabilities — the core theme of the course
+- It showcases the assistant acting on the user's behalf
 
 If a trade fails validation (e.g., insufficient cash), the error is included in the chat response so the LLM can inform the user.
 
 ### System Prompt Guidance
 
-The LLM should be prompted as "FinAlly, an AI trading assistant" with instructions to:
+The LLM should be prompted as "Nexora, an AI trading assistant" with instructions to:
 - Analyze portfolio composition, risk concentration, and P&L
 - Suggest trades with reasoning
 - Execute trades when the user asks or agrees
@@ -396,10 +394,10 @@ FastAPI serves the static frontend files and all API routes on port 8000.
 The SQLite database persists via a named Docker volume:
 
 ```bash
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
+docker run -v nexora-data:/app/db -p 8000:8000 --env-file .env nexora
 ```
 
-The `db/` directory in the project root maps to `/app/db` in the container. The backend writes `finally.db` to this path.
+The `db/` directory in the project root maps to `/app/db` in the container. The backend writes `nexora.db` to this path.
 
 ### Start/Stop Scripts
 
@@ -459,7 +457,7 @@ The container is designed to deploy to AWS App Runner, Render, or any container 
 
 ## 13. Review Notes: Questions, Clarifications & Simplifications
 
-*Review date: 2026-12-07. Each item has a suggested answer so agents can keep working. Change any suggestion the owner disagrees with.*
+*Review date: 2026-12-07. Each item has a suggested answer so work can continue. Change any suggestion the owner disagrees with.*
 
 ### 13.1 Contradictions and gaps (resolve before building)
 
@@ -476,7 +474,7 @@ The container is designed to deploy to AWS App Runner, Render, or any container 
 ### 13.2 Clarifications needed
 
 10. **Startup sequence.** §7 says "on startup (or first request)." *Suggestion:* use startup only, in the FastAPI lifespan: init/seed the DB, load watchlist ∪ positions, `source.start(tickers)`, start the snapshot task, then serve. Lazy-on-first-request adds a race for no benefit.
-11. **DB path outside Docker.** In local dev (`uv run uvicorn ...` from `backend/`), where does `finally.db` go? *Suggestion:* add an env var `DB_PATH` with default `../db/finally.db` relative to `backend/`, and set it to `/app/db/finally.db` in the image.
+11. **DB path outside Docker.** In local dev (`uv run uvicorn ...` from `backend/`), where does `nexora.db` go? *Suggestion:* add an env var `DB_PATH` with default `../db/nexora.db` relative to `backend/`, and set it to `/app/db/nexora.db` in the image.
 12. **Location of `backend/db/`.** Built code lives under `backend/app/`. *Suggestion:* put the schema and seed under `backend/app/db/` and update §4.
 13. **Position math.** Spell out the following. On a buy, `avg_cost` becomes the quantity-weighted average. On a sell, `avg_cost` stays the same. A sell that brings quantity to 0 **deletes** the position row. `quantity > 0` is required. Is there a minimum fractional quantity or a rounding rule? *Suggestion:* allow up to 4 decimal places, and use an epsilon of 1e-9 when comparing to zero.
 14. **Trade request validation and response.** *Suggestion:* the request body is `side ∈ {buy, sell}` and `quantity > 0`. Errors return 400 `{error}`. Success returns `{trade, cash_balance, position}` so the UI can update without a second fetch.

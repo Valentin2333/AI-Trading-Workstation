@@ -119,7 +119,7 @@ def build_dashboard(
     )
 
     header_text = Text.assemble(
-        ("  FinAlly ", "bold bright_yellow"),
+        ("  Nexora ", "bold bright_yellow"),
         ("Market Data Simulator", "bold bright_white"),
         ("  |  ", "bright_black"),
         (f"{elapsed:5.1f}s elapsed", "bright_cyan"),
@@ -148,7 +148,7 @@ def build_dashboard(
 def print_summary(cache: PriceCache) -> None:
     console = Console()
     console.print()
-    console.print("[bold bright_yellow]  FinAlly[/] [bold]Session Summary[/]")
+    console.print("[bold bright_yellow]  Nexora[/] [bold]Session Summary[/]")
     console.print()
 
     table = Table(border_style="bright_black", header_style="bold bright_white", expand=False)

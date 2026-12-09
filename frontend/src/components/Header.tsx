@@ -58,11 +58,11 @@ export function Header({
           <LogoMark />
           <div className="flex flex-col leading-none">
             <span className="text-base font-bold tracking-tight">
-              <span className="text-accent">Fin</span>
-              <span className="text-brand">Ally</span>
+              <span className="text-accent">Nex</span>
+              <span className="text-brand">ora</span>
             </span>
             <span className="mt-1 hidden whitespace-nowrap text-[9px] uppercase tracking-[0.2em] text-muted lg:inline">
-              AI Trading Workstation
+              Next-Generation Trading
             </span>
           </div>
           <span className="hidden rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-accent xs:inline">

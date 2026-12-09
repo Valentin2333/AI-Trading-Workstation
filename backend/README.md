@@ -1,6 +1,6 @@
-# FinAlly Backend
+# Nexora Backend
 
-FastAPI backend for the FinAlly AI Trading Workstation.
+FastAPI backend for the Nexora AI Trading Workstation.
 
 ## Structure
 

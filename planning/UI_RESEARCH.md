@@ -1,4 +1,4 @@
-# FinAlly UI Research: Comparable Trading Products
+# Nexora UI Research: Comparable Trading Products
 
 Method: web search summaries (WebSearch) of official docs, help centers and press, 2026-12-07. Many product UIs are behind logins, so pixel-level facts (hex values, spacing) are often NOT verifiable from public pages. Every claim is tagged:
 
@@ -40,7 +40,7 @@ Concrete values in section 2 are our design recommendations unless tagged [V]. P
 
 ---
 
-## 2. Top 20 improvements for FinAlly (priority order)
+## 2. Top 20 improvements for Nexora (priority order)
 
 Stack: Next.js 16, React 19, Tailwind 4, lightweight-charts v5. Global assumptions: tokens defined in Tailwind 4 `@theme` in `globals.css`.
 

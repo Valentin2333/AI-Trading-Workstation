@@ -26,4 +26,4 @@ def mock_response(message: str) -> LLMResponse:
             message=f"Mock: adding {ticker} to your watchlist.",
             watchlist_changes=[LLMWatchlistChange(ticker=ticker, action="add")],
         )
-    return LLMResponse(message="Mock: I'm FinAlly, your AI trading assistant. How can I help?")
+    return LLMResponse(message="Mock: I'm Nexora, your AI trading assistant. How can I help?")
