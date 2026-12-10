@@ -2,7 +2,7 @@
 
 A visually stunning AI-powered trading workstation that streams live market data, simulates portfolio trading, and integrates an LLM chat assistant that can analyze positions and execute trades via natural language.
 
-**Live demo:** https://tickmora.vercel.app/
+**Live demo:** https://tickmora-trading.vercel.app/
 
 ## Features
 
